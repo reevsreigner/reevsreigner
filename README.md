@@ -9,40 +9,61 @@
 
 ---
 
-### What I'm building
+### What I build
 
-Data engineer in transition — coming from systems monitoring and automation, now building end-to-end cloud pipelines on GCP.
+End-to-end data pipelines with a focus on reliability and traceability — clean schemas, 
+documented lineage, and pipelines that fail loudly instead of silently.
 
-I care about data that's actually trustworthy: clean schemas, documented lineage, pipelines that fail loudly instead of silently.
+Domain experience across telecom, network operations, and cloud-native analytics on GCP.
 
 ---
 
 ### Project 1 — NIST DARE RAN Anomaly Detection
 
-**Question:** Can LTE RAN KPI signatures reveal silent cipher-state misconfigurations — without triggering a single network alarm?
+**Question:** Can LTE RAN KPI signatures reveal silent cipher-state misconfigurations — 
+without triggering a single network alarm?
 
-Built a full GCP pipeline around the [NIST DARE dataset](https://www.nist.gov/):
+Full GCP pipeline built around the [NIST DARE dataset](https://www.nist.gov/):
 
-- **Ingestion & preprocessing** — Python pipeline producing 384 features across 7 UE groups, ~1 GB Parquet at ~38× compression, with an 8-check DQ suite
-- **Cloud infra** — GCS bucket + BigQuery (`dare_bronze`, `dare_silver`, `dare_gold`, `dare_reference`), external table at 15.2M rows
-- **Key finding** — PDCP error counters are identically zero across cipher states (confirming silent misconfiguration); BLER ~11% higher in cipher-on with non-overlapping per-run distributions
+- **Ingestion & preprocessing** — Python pipeline producing 384 features across 7 UE 
+  groups, ~1 GB Parquet at ~38× compression; 8-check DQ suite validated across all 
+  1,982 files before upload
+- **Cloud infra** — GCS bucket + four BigQuery datasets (`dare_bronze`, `dare_silver`, 
+  `dare_gold`, `dare_reference`) in `asia-south2`; Bronze external table at 15.2M rows 
+  at $0 storage cost
+- **Silver layer** — 1,982-row per-run feature matrix, ~75 statistical features 
+  (quantiles, means, std devs), native BigQuery table
+- **Gold layer** — 5 domain KPIs derived from Silver: `harq_efficiency`, `bler_spread`, 
+  `spectral_efficiency`, `pdcp_discard_rate`, `dl_ul_asymmetry` — dashboard-ready
+- **Dashboard** — 8-page Streamlit app connected live to BigQuery, deployed on 
+  Streamlit Cloud with a public URL; plain-English explanations of every telecom term
+- **Key finding** — PDCP error counters identically zero across all 15.2M rows in both 
+  cipher states (misconfiguration is genuinely silent); BLER 11% higher in cipher-on 
+  with non-overlapping per-run distributions — implying linear separability detectable 
+  purely from physical layer statistics
 
-> Stack: Python · Pandas · PyArrow · GCS · BigQuery · Looker Studio · SQL  
+> Stack: Python · Pandas · PyArrow · GCS · BigQuery · SQL · Streamlit  
 > Region: `asia-south2` (Delhi)
 
 ---
 
 ### Project 2 — Network Fault–KPI Correlation Pipeline
 
-**Question:** Given raw telecom KPI signals (latency, throughput, signal strength), can we build a reliable fault prediction layer with full pipeline traceability?
+**Question:** Given raw telecom KPI signals (latency, throughput, signal strength), 
+can we build a reliable fault prediction layer with full pipeline traceability?
 
-End-to-end local pipeline with structured layers and a live ML prediction dashboard:
+End-to-end pipeline with structured layers and a live ML prediction dashboard:
 
-- **Pipeline** — Four-stage architecture: `ingest.py` → `clean_transform.py` → `load.py` → `train_model.py`
-- **Transformation** — Business-rule fault labeling, 0.0→NaN cleaning for measurement columns, derived `Throughput_per_Latency` feature, Parquet curated layer
-- **Modeling** — Logistic Regression vs. Random Forest with `class_weight='balanced'`; best model selected by recall on the fault class (not accuracy — class imbalance aware)
-- **Dashboard** — Streamlit + Plotly dashboard with live KPI trend charts and sidebar fault risk predictor using the saved model
-- **Tests** — Pytest parametrized suite covering 6 boundary scenarios for the fault labeling logic
+- **Pipeline** — Four-stage architecture: `ingest.py` → `clean_transform.py` → 
+  `load.py` → `train_model.py`
+- **Transformation** — Business-rule fault labeling, 0.0→NaN cleaning for measurement 
+  columns, derived `Throughput_per_Latency` feature, Parquet curated layer
+- **Modeling** — Logistic Regression vs. Random Forest with `class_weight='balanced'`; 
+  best model selected by recall on the fault class — class imbalance aware
+- **Dashboard** — Streamlit + Plotly dashboard with live KPI trend charts and sidebar 
+  fault risk predictor
+- **Tests** — Pytest parametrized suite covering 6 boundary scenarios for the fault 
+  labeling logic
 
 > Stack: Python · Pandas · Scikit-learn · SQLite · Streamlit · Plotly · Pytest
 
@@ -56,12 +77,13 @@ End-to-end local pipeline with structured layers and a live ML prediction dashbo
 | Cloud | GCP (BigQuery, GCS, Looker Studio), AWS (S3, basics) |
 | Data | Pandas, NumPy, PyArrow, Scikit-learn, SQLite |
 | Dev | Git, Pytest |
-| Viz | Streamlit, Plotly, Looker Studio |
+| Viz | Streamlit, Plotly |
 
 ---
 
 ### Currently
 
-- Completing Silver/Gold aggregation layer for the DARE pipeline
-- Scoping a second GCP project on NYC 311 Service Requests
+- ML training phase for DARE pipeline — Logistic Regression, Random Forest, 
+  and Isolation Forest against the Silver feature matrix; SHAP feature importance pending
+- Scoping a GCP project on NYC 311 Service Requests
 - Preparing for **Google Cloud Professional Data Engineer** certification
