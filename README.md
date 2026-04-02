@@ -1,66 +1,67 @@
-<h1 align="center">Hey there 👋, I'm Krishna</h1>
-<h3 align="center">Data Engineering Enthusiast | Building Intelligent Data Systems | Turning Complexity into Insight</h3>
+<h1 align="center">Krishna Kumar Jha</h1>
+<p align="center">
+  Data Engineering · GCP · Python · BigQuery · Analytics Pipelines
+</p>
+<p align="center">
+  <a href="https://www.linkedin.com/in/krishna-kumar-jha-018aa8173/">LinkedIn</a> ·
+  <a href="mailto:jhakrishna132@gmail.com">Email</a>
+</p>
 
 ---
 
-### 👨‍💼 About Me
-I'm a technology professional with hands-on experience in systems monitoring and automation, now advancing into **Data Engineering** — where infrastructure meets intelligence.  
+### What I'm building
 
-My focus is on designing **scalable data pipelines**, **automated analytics workflows**, and **streamlined data systems** that enable better decision-making across operational domains. I enjoy working at the intersection of engineering, analytics, and automation — transforming raw data into structured intelligence.
+Data engineer in transition — coming from systems monitoring and automation, now building end-to-end cloud pipelines on GCP.
 
----
-
-### 🚀 Featured Projects
-
-#### 🛰️ **Operational Fault–KPI Correlation Pipeline**
-A Python-based simulation and analytics pipeline that models **fault events** and **performance metrics** to detect behavioral correlations using structured data processing.  
-- Components: `simulate_faults.py`, `simulate_kpis.py`, and `main.py`  
-- Includes: event simulation, data normalization, correlation logic, SQLite integration  
-- Visualization: Interactive **Streamlit dashboard** for KPI trends and event logs  
-
-📈 *Demonstrates applied data engineering — from simulation and ingestion to transformation and insight visualization.*
+I care about data that's actually trustworthy: clean schemas, documented lineage, pipelines that fail loudly instead of silently.
 
 ---
 
-#### 🧭 **ShiftSmith – Intelligent Shift Roster Generator**
-A **PyQt-based** data-driven application that automates **workforce scheduling** under multi-variable constraints.  
-- Features: Calendar-based UI, data validation, rule-based scheduling, Excel/Image exports  
-- Includes: Intelligent continuity logic, employee data management, undo-safe operations  
+### Project 1 — NIST DARE RAN Anomaly Detection
 
-🧩 *Showcases algorithmic thinking, UI design, and real-world optimization through Python.*
+**Question:** Can LTE RAN KPI signatures reveal silent cipher-state misconfigurations — without triggering a single network alarm?
 
----
+Built a full GCP pipeline around the [NIST DARE dataset](https://www.nist.gov/):
 
-### ⚙️ Tech Stack
-`Python` · `Pandas` · `NumPy` · `SQL` · `Streamlit` · `SQLite`  
-`PyQt` · `AWS` · `GCP` · `Terraform` · `Kubernetes` · `Git`  
+- **Ingestion & preprocessing** — Python pipeline producing 384 features across 7 UE groups, ~1 GB Parquet at ~38× compression, with an 8-check DQ suite
+- **Cloud infra** — GCS bucket + BigQuery (`dare_bronze`, `dare_silver`, `dare_gold`, `dare_reference`), external table at 15.2M rows
+- **Key finding** — PDCP error counters are identically zero across cipher states (confirming silent misconfiguration); BLER ~11% higher in cipher-on with non-overlapping per-run distributions
 
----
-
-### ☁️ Current Focus
-- Architecting **end-to-end data pipelines** for analytics and automation  
-- Advancing skills in **GCP data services** — BigQuery, Dataflow, Pub/Sub, Vertex AI  
-- Preparing for **Google Cloud Professional Data Engineer Certification**  
-- Experimenting with **predictive modeling** on simulated operational datasets  
+> Stack: Python · Pandas · PyArrow · GCS · BigQuery · Looker Studio · SQL  
+> Region: `asia-south2` (Delhi)
 
 ---
 
-### 🧩 Learning Roadmap (2025)
-- 📘 Coursera Plus: Advanced Data Engineering specialization  
-- ☁️ Cloud-native data architecture and orchestration  
-- 🧠 Building high-quality, open-source portfolio projects that demonstrate domain-neutral data engineering  
+### Project 2 — Network Fault–KPI Correlation Pipeline
+
+**Question:** Given raw telecom KPI signals (latency, throughput, signal strength), can we build a reliable fault prediction layer with full pipeline traceability?
+
+End-to-end local pipeline with structured layers and a live ML prediction dashboard:
+
+- **Pipeline** — Four-stage architecture: `ingest.py` → `clean_transform.py` → `load.py` → `train_model.py`
+- **Transformation** — Business-rule fault labeling, 0.0→NaN cleaning for measurement columns, derived `Throughput_per_Latency` feature, Parquet curated layer
+- **Modeling** — Logistic Regression vs. Random Forest with `class_weight='balanced'`; best model selected by recall on the fault class (not accuracy — class imbalance aware)
+- **Dashboard** — Streamlit + Plotly dashboard with live KPI trend charts and sidebar fault risk predictor using the saved model
+- **Tests** — Pytest parametrized suite covering 6 boundary scenarios for the fault labeling logic
+
+> Stack: Python · Pandas · Scikit-learn · SQLite · Streamlit · Plotly · Pytest
 
 ---
 
-### 📫 Connect with Me
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Krishna-blue?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/krishna-kumar-jha-018aa8173/)
-[![Gmail](https://img.shields.io/badge/Email-reevsreigner@gmail.com-red?style=flat-square&logo=gmail)](mailto:jhakrishna132@gmail.com)
-[![GitHub](https://img.shields.io/badge/GitHub-reevsreigner-black?style=flat-square&logo=github)](https://github.com/reevsreigner)
+### Stack
+
+| Layer | Tools |
+|---|---|
+| Languages | Python, SQL |
+| Cloud | GCP (BigQuery, GCS, Looker Studio), AWS (S3, basics) |
+| Data | Pandas, NumPy, PyArrow, Scikit-learn, SQLite |
+| Dev | Git, Pytest |
+| Viz | Streamlit, Plotly, Looker Studio |
 
 ---
 
+### Currently
 
-### 💬 Motto
-> "Data without purpose is noise. My aim is to engineer clarity — systems that make information flow seamlessly and decisions smarter."
-
----
+- Completing Silver/Gold aggregation layer for the DARE pipeline
+- Scoping a second GCP project on NYC 311 Service Requests
+- Preparing for **Google Cloud Professional Data Engineer** certification
